@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distance Unit Converter</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated mathematical symbols background */
+        body::before {
+            content: '+ × ÷ = ∑ ∫ π ∞ √ ² ³ ± ≈ ≠ ≤ ≥';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.03);
+            word-wrap: break-word;
+            line-height: 1.5;
+            z-index: 0;
+            pointer-events: none;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100px); }
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(15, 52, 96, 0.3);
+            margin-bottom: 20px;
+            border: 3px solid #00d4ff;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, #00d4ff, #7b2cbf, #ff006e, #00d4ff);
+            border-radius: 20px;
+            z-index: -1;
+            opacity: 0.5;
+            animation: borderGlow 3s infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(45deg, #00d4ff, #7b2cbf, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #555;
+            margin-bottom: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #16213e;
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 15px;
+            border: 3px solid #00d4ff;
+            border-radius: 12px;
+            font-size: 18px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            transition: all 0.3s;
+            background: #f0f8ff;
+            color: #16213e;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #ff006e;
+            box-shadow: 0 0 20px rgba(255, 0, 110, 0.3);
+            transform: scale(1.02);
+        }
+
+        .conversion-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .radio-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .radio-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .radio-option label {
+            display: block;
+            padding: 15px;
+            background: linear-gradient(135deg, #f0f8ff, #e6f7ff);
+            border: 3px solid #00d4ff;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            color: #16213e;
+            font-size: 14px;
+        }
+
+        .radio-option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            border-color: #0099cc;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .radio-option label:hover {
+            border-color: #ff006e;
+            transform: scale(1.03);
+        }
+
+        .result {
+            background: linear-gradient(135deg, #16213e, #0f3460);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 3px solid #00d4ff;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .result:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(0, 212, 255, 0.5);
+        }
+
+        .result::after {
+            content: '📋 Click to copy';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 10px;
+            color: #00d4ff;
+            opacity: 0.7;
+        }
+
+        .result-label {
+            color: #00d4ff;
+            font-size: 12px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 900;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        .result-unit {
+            font-size: 16px;
+            color: #7dd3fc;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+
+        .result.hidden {
+            display: none;
+        }
+
+        .error {
+            color: #ff006e;
+            font-size: 12px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* History Styles */
+        h2 {
+            color: #16213e;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: linear-gradient(135deg, #f0f8ff, #e6f7ff);
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #00d4ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .history-conversion {
+            font-size: 13px;
+            font-weight: 700;
+            color: #16213e;
+        }
+
+        .history-item:hover .history-conversion,
+        .history-item:hover span {
+            color: white !important;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 13px;
+        }
+
+        .clear-history {
+            background: linear-gradient(135deg, #ff006e, #d90056);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            margin-top: 10px;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .clear-history:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 0, 110, 0.4);
+        }
+
+
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.5);
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            border: 2px solid white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Converter Section -->
+        <div class="card">
+            <h1>🔢 DISTANCE CONVERTER</h1>
+            <p class="subtitle">INSTANT CONVERSION • KM ⟷ MILES</p>
+
+            <div class="input-group">
+                <label for="valueInput">⚡ ENTER VALUE</label>
+                <input type="number" id="valueInput" placeholder="0.00" step="any">
+            </div>
+
+            <div class="conversion-options">
+                <div class="radio-option">
+                    <input type="radio" id="kmToMi" name="conversion" value="kmToMi" checked>
+                    <label for="kmToMi">KM → MI</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="miToKm" name="conversion" value="miToKm">
+                    <label for="miToKm">MI → KM</label>
+                </div>
+            </div>
+
+            <div class="result hidden" id="result" onclick="copyResult()">
+                <div class="result-label">RESULT</div>
+                <div class="result-value" id="resultValue">0</div>
+                <div class="result-unit" id="resultUnit"></div>
+            </div>
+
+            <div class="error" id="error"></div>
+        </div>
+
+        <!-- History Section -->
+        <div class="card">
+            <h2>📊 CONVERSION HISTORY</h2>
+            <div class="history-list" id="historyList">
+                <div class="history-empty">No conversions yet</div>
+            </div>
+            <button class="clear-history" id="clearHistory" style="display: none;">🗑️ CLEAR HISTORY</button>
+        </div>
+
+
+    </div>
+
+    <script>
+        // Conversion factors
+        const KM_TO_MILES = 0.621371;
+        const MILES_TO_KM = 1.60934;
+        
+        // History array
+        let conversionHistory = [];
+
+        function convert() {
+            const input = document.getElementById('valueInput');
+            const value = parseFloat(input.value);
+            const conversionType = document.querySelector('input[name="conversion"]:checked').value;
+            const resultDiv = document.getElementById('result');
+            const resultValue = document.getElementById('resultValue');
+            const resultUnit = document.getElementById('resultUnit');
+            const errorDiv = document.getElementById('error');
+            
+            errorDiv.textContent = '';
+            
+            if (isNaN(value) || input.value.trim() === '') {
+                resultDiv.classList.add('hidden');
+                return;
+            }
+            
+            if (value < 0) {
+                errorDiv.textContent = '⚠️ PLEASE ENTER A POSITIVE NUMBER';
+                resultDiv.classList.add('hidden');
+                return;
+            }
+            
+            let result;
+            let unit;
+            let fromUnit;
+            
+            if (conversionType === 'kmToMi') {
+                result = value * KM_TO_MILES;
+                unit = 'MILES';
+                fromUnit = 'km';
+            } else {
+                result = value * MILES_TO_KM;
+                unit = 'KILOMETERS';
+                fromUnit = 'mi';
+            }
+            
+            resultValue.textContent = result.toFixed(2);
+            resultUnit.textContent = unit;
+            resultDiv.classList.remove('hidden');
+            
+            // Add to history
+            addToHistory(value, fromUnit, result.toFixed(2), unit);
+        }
+        
+        function copyResult() {
+            const resultValue = document.getElementById('resultValue').textContent;
+            
+            // Copy to clipboard
+            navigator.clipboard.writeText(resultValue).then(() => {
+                showCopyNotification('Copied to clipboard!');
+            });
+        }
+        
+        function showCopyNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'copy-notification';
+            notification.textContent = '✓ ' + message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 2000);
+        }
+        
+        function addToHistory(inputVal, inputUnit, outputVal, outputUnit) {
+            const historyItem = {
+                input: inputVal,
+                inputUnit: inputUnit,
+                output: outputVal,
+                outputUnit: outputUnit,
+                timestamp: new Date().toLocaleTimeString()
+            };
+            
+            conversionHistory.unshift(historyItem);
+            
+            // Keep only last 10 conversions
+            if (conversionHistory.length > 10) {
+                conversionHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+        
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            const clearButton = document.getElementById('clearHistory');
+            
+            if (conversionHistory.length === 0) {
+                historyList.innerHTML = '<div class="history-empty">No conversions yet</div>';
+                clearButton.style.display = 'none';
+                return;
+            }
+            
+            clearButton.style.display = 'block';
+            
+            historyList.innerHTML = conversionHistory.map((item, index) => `
+                <div class="history-item" onclick="copyHistoryToCalc('${item.output}')" title="Click to copy to clipboard">
+                    <span class="history-conversion">
+                        ${item.input} ${item.inputUnit} = ${item.output} ${item.outputUnit}
+                    </span>
+                    <span style="color: #999; font-size: 11px;">${item.timestamp}</span>
+                </div>
+            `).join('');
+        }
+        
+        function copyHistoryToCalc(value) {
+            navigator.clipboard.writeText(value).then(() => {
+                showCopyNotification('Copied to clipboard!');
+            });
+        }
+        
+        document.getElementById('clearHistory').addEventListener('click', function() {
+            conversionHistory = [];
+            updateHistoryDisplay();
+        });
+        
+        // Auto-convert on input change
+        document.getElementById('valueInput').addEventListener('input', convert);
+        
+        // Auto-convert on conversion type change
+        document.querySelectorAll('input[name="conversion"]').forEach(radio => {
+            radio.addEventListener('change', convert);
+        });
+    </script>
+</body>
+</html>
